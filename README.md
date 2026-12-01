@@ -1,137 +1,114 @@
-<p align="center"><img src="assets/brand/recallforge-banner.svg" alt="RecallForge — AI Exam Review Skill" width="100%"></p>
+<p align="center"><img src="assets/brand/recallforge-banner.svg" alt="RecallForge：面向所有科目的 AI 学习与复习" width="100%"></p>
 
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="https://github.com/SiriZhao/recallforge-skill/releases/latest">正式版下载</a> · <a href="#一分钟上手">一分钟上手</a> · <a href="docs/getting-started.zh-CN.md">小白指南</a></p>
 
-<p align="center"><a href="https://github.com/SiriZhao/recallforge-skill/releases/latest">Download latest release</a> · <a href="#quick-start">Quick start</a> · <a href="docs/examples.md">Examples</a> · <a href="docs/materials.md">Supported materials</a> · <a href="docs/faq.md">FAQ</a></p>
+# RecallForge
 
-# RecallForge — AI Exam Review Skill
+**让 AI 先读懂你的学习资料，再用一问一答带你学会。**
 
-**Turn slides, scanned textbooks, notes, images, and past papers into an adaptive exam-review workflow.**
+RecallForge 是一套开源 AI 学习与复习 Skill。无论你在学统计、历史、数学、语言、计算机、哲学还是实验课程，都可以把资料交给 Agent，按自己的目标开始学习。不懂编程也能使用。
 
-RecallForge is a host-executed Skill for Codex and compatible Agent Skills hosts. It begins with material inspection—not a long summary—then reconstructs course knowledge, tests recall, diagnoses demonstrated weaknesses, targets repair, and can finish with a source-grounded mock exam.
+[![GitHub stars](https://img.shields.io/github/stars/SiriZhao/recallforge-skill?style=social)](https://github.com/SiriZhao/recallforge-skill/stargazers) [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> RecallForge **v2.2.0** is the current release, verified on a real Codex host and on Windows/macOS/Linux CI.
+## 你可以用它做什么
 
-```text
-$recallforge
-I have a final next week.
-Materials: 8 lecture decks, a scanned textbook, and 3 past papers.
-Build the course structure first, then test what I actually know.
+| 学习需要 | RecallForge 会怎么帮你 |
+| --- | --- |
+| 我有教材和课件，要准备考试 | 检查资料、整理课程结构、主动回忆、找到薄弱点、进行练习和模拟考试 |
+| 我刚开始学，不知道从哪里开始 | 从已有资料和基础开始，拆成小模块，边讲边练 |
+| 我总在同一类题上出错 | 记录错因，安排相近但原创的变式题和回归复测 |
+| 我学的是历史、哲学、语言或实验课 | 练时间线、概念辨析、简答、论证、实验设计和数据解释 |
+| 我今天要学一点，之后还要接着学 | 生成可复制的学习状态，放到下一次对话继续 |
 
-→ RecallForge inspects the materials it can access, reports recognition issues,
-  builds a source map, then starts a short diagnostic recall round.
-```
+项目包含两个可以分别使用的 Skill：
 
-## What you can give it
+- **RecallForge**：读取 PPT、PDF、扫描件、图片、DOCX、笔记和试卷，围绕实际课程资料开展复习。
+- **Interactive Study**：跨学科通用学习流程，支持从零开始、章节复习、考前冲刺、错题专攻、模拟考试和跨对话续学。
 
-| Material | Core path | Visual path | Verified status |
-|---|---|---|---|
-| PPTX | Titles, text boxes, tables, notes, slide order | Rendered slide for diagrams/layout when the host or LibreOffice path is available | Native fixture verified; visual path verified in Codex E2E |
-| Digital PDF | Page-level native text and layout blocks | Selective rendering for figures/formulas | Verified with self-authored fixtures |
-| Scanned PDF | Scan detection per page | Host vision first; optional local OCR fallback | Detection/rendering verified; host vision verified in Codex E2E |
-| PNG/JPG/JPEG/WEBP | File detection | Host vision | Routing verified; host execution verified in Codex E2E |
-| DOCX | Paragraphs and structured tables | Optional rendered verification | Native fixture verified |
-| TXT/Markdown | Native text | Not normally needed | Verified |
-| Formulas/tables/diagrams | Dedicated IR blocks and source anchors | Precision pass when uncertain | Static/native paths verified; host vision verified in Codex E2E |
-| Past papers | Question/options/score/source structure when extractable | Multi-column/figure/handwriting verification | Fixture path verified |
+## 一分钟上手
 
-Status language: **Verified** means an automated fixture ran here. **Host-dependent** means the workflow is implemented but depends on the selected AI host’s visual capability. No claim means “works everywhere.”
+### 让 Agent 帮你安装
 
-Local OCR was benchmarked on a Windows 11 CPU reference machine: Tesseract 5.5.0 and RapidOCR 1.2.3 both completed 10/10 self-authored fixtures. Neither is treated as verified understanding; see [Local OCR verification](docs/ocr.md) for CER/WER, speed, and the recommended processing matrix.
-
-## Material Intelligence
-
-```mermaid
-flowchart LR
-  A[Slides / PDFs / scans / images / past papers] --> B[Fast catalog]
-  B --> C{Page or slide route}
-  C -->|Reliable digital text| D[Native extraction]
-  C -->|Visual or scan-heavy| E[Host vision]
-  C -->|Optional offline fallback| F[Local OCR]
-  D --> G[StudyDocument + source anchors]
-  E --> G
-  F --> G
-  G --> H[Knowledge map]
-  H --> I[Diagnostic recall]
-  I --> J[Weakness repair]
-  J --> K[Mock exam]
-```
-
-RecallForge does not reduce every page to OCR text. It preserves slide grouping, tables, formulas, diagrams, annotations, question structure, confidence, and page/slide anchors. Every unit must be processed or carry a reason; uncertain formulas and visual blocks stay uncertain.
-
-## Example gallery
-
-All gallery assets are **documentation illustrations built from self-authored fixtures**, not screenshots of a proprietary UI or private course material.
-
-| Lecture slides | Scanned textbook | Past exam |
-|---|---|---|
-| [PPTX → slide blocks and source anchors](assets/showcase/lecture-slides.svg) | [Scan → vision/OCR with uncertainty](assets/showcase/scanned-page.svg) | [Questions → choices, scores, annotations](assets/showcase/past-paper.svg) |
-| Formula-heavy | Organic chemistry | Botany diagram |
-| [Formula → raw + interpreted + confidence](assets/showcase/formula.svg) | [Reaction structure stays visual](assets/showcase/organic-chemistry.svg) | [Labels and relationships stay visual](assets/showcase/botany.svg) |
-
-See the [complete learning-flow examples](docs/examples.md).
-
-## Quick start
-
-The core Skill needs no Python, API key, server, or separate RecallForge program. Optional local OCR acceleration may require additional local dependencies.
-
-1. Download `recallforge-skill-v2.2.0.zip` from the [latest formal Release](https://github.com/SiriZhao/recallforge-skill/releases/latest).
-2. Extract it and copy the `recallforge` folder to `%USERPROFILE%\.agents\skills` on Windows or `~/.agents/skills` on macOS/Linux.
-3. Start a new Codex turn.
-4. Run `$recallforge self-test` and confirm `Status: READY`.
-5. Attach one chapter or a small set of materials and run `$recallforge inspect-materials`.
-6. Start your review with the prompt below.
+在 Codex 或其他支持本地文件操作的 Agent 客户端里，粘贴下面提示词：
 
 ```text
-$recallforge
-I am preparing for an exam.
-Course: [course]
-Materials: [attach slides, PDFs, scans, images, or paste notes]
-Inspect the material first. Build an exam-focused course structure,
-then guide me through active recall and focus on demonstrated weak areas.
-Do not overwhelm me with everything at once.
+请从 https://github.com/SiriZhao/recallforge-skill/tree/main/skill/interactive-study-review
+安装 RecallForge Interactive Study。先查看你当前 Agent 客户端的 Skill 安装说明，
+再把整个目录复制到用户级 Skill 目录。保留目录结构，不覆盖其他 Skill。
+完成后检查 SKILL.md，告诉我如何在新对话中调用，并只报告实际完成的步骤。
 ```
 
-For project-only installation, Windows/macOS/Linux instructions, updates, and removal, use the [Codex guide](docs/codex.md) or [beginner guide](docs/getting-started.md).
+Agent 会按它当前客户端的安装规则确认目录。Codex 用户级路径通常是 Windows `%USERPROFILE%\.agents\skills\interactive-study-review`，macOS/Linux `~/.agents/skills/interactive-study-review`。安装后新开对话并明确调用 Skill。
 
-## Self-tests
+如果 Agent 不能访问 GitHub 或本地文件，可以[下载通用学习 Skill 压缩包](https://raw.githubusercontent.com/SiriZhao/recallforge-skill/main/dist/interactive-study-review-v1.0.0.zip)，解压后把整个文件夹交给 Agent。其他客户端的手动步骤见[安装指南](docs/interactive-study.zh-CN.md)。
 
-### 30-second text test
+### 不安装也能先试用
 
-Run `$recallforge self-test`. A correct response ends with `Status: READY` and includes four probability topics, an active-recall question, one practice item, and a next step.
+在普通 Chat 对话里粘贴：
 
-### Multimodal test
+```text
+请按 RecallForge Interactive Study 的规则陪我学习。
+科目：[填写科目]　目标：[从零学习 / 章节复习 / 考前冲刺 / 错题专攻]
+先看我提供的资料，再做短诊断。一次讲一个小模块，随后让我作答，
+再按知识点和评分细则反馈。请记录错因、复测安排和可复制的学习状态。
+```
 
-Attach or expose [the self-authored test slide](skill/recallforge/assets/self-test/multimodal/probability-slide.svg), then run `$recallforge multimodal-test`. A capable host should identify the formula, table comparison, and arrow relationship, and end with `Status: MULTIMODAL_READY`.
+## 适合什么科目
 
-If the host cannot inspect the asset, the expected result is `MULTIMODAL_HOST_CAPABILITY_UNAVAILABLE`—not a fabricated pass. Follow the [2–3 minute manual verification](docs/manual-verification.md).
+- **统计、数学、物理**：检查条件、公式和中间过程，按步骤给部分分。
+- **计算机**：可以提交代码、伪代码和复杂度分析，不会为了省事把主观题变成选择题。
+- **历史、哲学、语言**：练时间线、概念、主动回忆、材料简答、写作和翻译。
+- **实验与应用课程**：练变量、对照、实验步骤、数据解释和结论边界。
 
-## What RecallForge is—and is not
+### 南农《生物统计与试验设计》示例流程
 
-RecallForge is a **material-to-adaptive-review workflow executed by your AI host**. It is not a PDF summarizer, OCR product, flashcard-only generator, standalone chatbot, web app, model, or upload service. Native extraction and the optional Python toolkit support development and local preprocessing; the installed core Skill remains instruction-driven and zero-config.
+先读教材、课件、考试范围和少量真题，提取题型和评分风格。真题原题及答案只用于独立模拟考试，平时讲解、诊断、专项练习、错题复测和章节综合题全部使用原创题。按章节和模块学习，滚动复测错题；章节综合卷满分 100，默认严格超过 85 分才进入下一章，之后加入跨章复习和期末模拟。
 
-Past-paper frequency and explicit teacher wording can inform priorities, but never prove what will appear on the next exam. Course sources remain the primary scope; external model knowledge must be labeled as supplementary.
+## 现在就试一个主题
 
-## Compatibility and privacy
+**计算机**
 
-| Host/path | Status |
-|---|---|
-| Codex user/repo Skill directories | Verified on Codex 0.147.0 / Windows 11 (`/skills` discovery passed) |
-| Codex/ChatGPT Skill UI metadata | Included; Codex host E2E passed; other UI surfaces not individually tested |
-| Skills-only Plugin | Manifest/package validated locally |
-| Other Agent Skills hosts | Standard-compatible core folder; not individually host-tested |
+```text
+使用 RecallForge Interactive Study。科目：数据结构。目标：考前冲刺。
+我最容易混淆 BFS 和 DFS。先用一道题诊断，再让我解释遍历顺序和复杂度。
+```
 
-RecallForge operates no server or upload service. Material handling by the AI model follows the privacy and data policies of the host and model provider you choose. Use only materials you own or are authorized to process, and remove unnecessary personal data.
+**历史**
 
-## Documentation
+```text
+使用 RecallForge Interactive Study。科目：中国近现代史。目标：章节复习。
+先让我回忆时间线，再练概念辨析和材料简答。答完后按史实、时间顺序、
+论点和材料依据给部分分。
+```
 
-- [Getting started](docs/getting-started.md) · [Codex](docs/codex.md)
-- [Materials guide](docs/materials.md) · [Multimodal guide](docs/multimodal.md)
-- [Why RecallForge](docs/why-recallforge.md) · [Architecture](docs/architecture.md)
-- [Examples](docs/examples.md) · [FAQ](docs/faq.md) · [Troubleshooting](docs/troubleshooting.md)
-- [Manual host verification](docs/manual-verification.md)
-- [Local OCR verification](docs/ocr.md)
-- [Tested environment](docs/tested-environment.md)
-- [Native ingestion benchmark](benchmarks/README.md)
+**实验课**
 
-If RecallForge helps, starring the repository, reporting an issue, or contributing an improvement is appreciated. See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), and [MIT License](LICENSE).
+```text
+使用 RecallForge Interactive Study。科目：植物生理实验。目标：从零学习。
+从实验目的开始，带我设计变量、对照和观测方法，最后检查结论是否超出数据。
+```
+
+## 资料、答案和评分规则
+
+- 先区分教材、课件、考试范围、教师样题、真题和原创题。打不开的文件会明确说明。
+- 真题只进入独立模拟考试。练习和章节综合题使用原创题，不会把原题改几个词冒充新题。
+- 答题前隐藏答案。练习可以逐题反馈，模拟考试在交卷前不公布答案或成绩。
+- 计算题和简答题按明确评分细则拆分要点并支持部分分。
+- 题目 ID、知识点、错因、得分、提示、变式题和下次复测都可以纳入学习状态。
+- 章节综合卷默认满分 100，必须**严格高于 85 分**才过关。85 分不通过。
+
+## 适配范围和边界
+
+RecallForge 在宿主提供测验控件时优先使用原生控件；否则使用聊天文本、编号选项、公式、代码或简答输入。普通 Chat 也可通过复制启动提示和状态快照使用。
+
+跨对话进度用可复制快照续接。项目不假定界面自动传回答案，也不承诺所有客户端都能自动加载 Skill、跨对话保存状态或定时提醒。上传资料的处理方式由所选 Agent 和模型提供方的政策决定，请只提供你有权使用的材料。
+
+## 文档与下载
+
+- [小白入门](docs/getting-started.zh-CN.md) · [Codex 安装指南](docs/codex.zh-CN.md)
+- [通用学习 Skill 安装指南](docs/interactive-study.zh-CN.md) · [给 Agent 的安装提示词](docs/interactive-study-install-prompt.zh-CN.md)
+- [资料指南](docs/materials.zh-CN.md) · [常见问题](docs/faq.md) · [故障排查](docs/troubleshooting.md)
+- [Interactive Study Skill 源码](skill/interactive-study-review/SKILL.md) · [状态模板](skill/interactive-study-review/templates/study-state.md)
+- [正式版和发行包](https://github.com/SiriZhao/recallforge-skill/releases) · [MIT License](LICENSE)
+
+RecallForge 的正式发行版通过 Release 提供。通用学习模块已随主分支源码和独立压缩包提供。欢迎 Star、提交 Issue 或贡献改进。
