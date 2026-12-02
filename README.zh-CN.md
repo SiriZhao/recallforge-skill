@@ -1,125 +1,188 @@
 # RecallForge
 
-RecallForge 是一个面向全学科的交互式、自适应、多模态 AI 学习与复习系统。它把具备相应能力的 AI 宿主变成结构化学习环境，先检查课程资料，再按模块教学，收集真实答案，诊断错误，安排复测，并支持延迟反馈的模拟考试。
+[English](README.md) · [版本下载](https://github.com/SiriZhao/recallforge-skill/releases) · [反馈问题](https://github.com/SiriZhao/recallforge-skill/issues/new/choose)
 
-核心产品是由宿主执行的 Agent Skill。可选 Python 工具链提供确定性的资料处理、本地状态、评分辅助、事件回放、卡片导出和开发者接口。普通学生可以在普通 Chat 中直接使用，不需要安装 Python、OCR 或配置 API Key。
+RecallForge 是面向 AI 聊天的开源学习 Skill。提供课程资料和学习目标后，它会先梳理课程结构，再一次带你学一个小模块，用原创题检验理解，根据你实际提交的答案安排复测。
 
-[English](README.md) · [v3.0.0 Releases](https://github.com/SiriZhao/recallforge-skill/releases) · [Issues](https://github.com/SiriZhao/recallforge-skill/issues)
+**Skill（技能）**是一套 AI 助手可以加载的指令和配套文件。你可以先在普通聊天里试用。安装后，兼容的 AI 助手可以按需读取学习配置、评分规则和学科指南。这两种方式都无需安装 Python 或另配 API 密钥。
 
-## 学习者得到什么
+## 从这里开始
 
-- 检查 PDF、扫描件、课件、文档、图片、表格、公式、笔记和考试资料的来源与可读性。
-- 根据真实资料建立知识地图，不先输出一篇泛泛的长总结。
-- 先主动回忆，再进行短讲解、原创练习、过程评分和自适应推进。
-- 滚动错题本，包含错因、原创变式和后续复测。
-- 只根据真实答题记录生成学习进度面板。
-- 概念、公式、易混淆点、时间线和错题卡片，支持 TSV 导出。
-- 100 分制原创章节综合测验，默认必须严格超过 85 分才通过。
-- 固定试卷版本、延迟反馈和真题严格隔离的模拟考试工作区。
-- 紧凑状态快照和事件 ID，支持跨会话续学和重复提交去重。
+| 你的目标 | 从哪里开始 |
+| --- | --- |
+| 手机上或电脑上立即试用 | 复制[免安装试用](#免安装试用)提示词 |
+| 让 AI 帮你安装 | 把[代装提示词](#让-ai-帮你安装)发给 Codex 或有文件权限的 AI Agent |
+| 自己安装 | 找到对应平台的[手动安装](#手动安装)步骤 |
+| 调整节奏、语言、题型或评分 | 查看[按你的习惯定制](#按你的习惯定制) |
+| 参与开源或扩展功能 | 查看[开源贡献与开发](#开源贡献与开发) |
 
-## 一分钟开始
+## 免安装试用
 
-在普通 Chat 中粘贴下面的启动指令，并上传教材或课件。
+1. 在 ChatGPT 或 Claude 开一个新对话。有教学大纲、课件或教材时，先附上一份小文件。如果也上传了真题，单独注明哪些文件是真题。
+2. 复制下方指令，替换科目、可用时间和语言。手边没有文件时，告诉 AI 想学什么、目前会多少。
+3. 回答第一题，看看 AI 是否解释了你的解题过程。随时可以要提示、改节奏，或导出快照后暂停。
 
 ```text
-使用 RecallForge。先检查我提供的资料，建立有来源依据的章节和模块地图。
-然后一次只教一个模块，使用主动回忆和原创练习。只根据我提交的答案更新状态。
-历年真题保留到后期独立模拟考试。宿主能返回交互结果时优先使用交互控件，
-否则给我一个紧凑的结构化答题区块。默认使用中文。
+请按 RecallForge 的流程带我学习。我有 30 分钟，想掌握单因素方差分析。
+用中文教学，保留必要的英文统计术语。
+先检查附件，说明每份资料的用途以及有哪些部分读不到。
+如果没有附件，请用原创示例，并明确标注。
+先给简短知识地图，只讲一个小模块，紧接着出一道原创题。
+当前聊天能用原生控件回传答案时就用控件，否则让我简短回复。
+按解题过程给部分分，指出第一个错误，再给我一道原创变式。
+真实历年题及其答案留到我明确启动对应的模拟考试时使用。
+只根据我提交的答案更新学习进度。
 ```
 
-新会话续学时，粘贴 `skill/recallforge/templates/study-state.md` 中的 JSON 快照，只补充尚未建立索引的资料。
+想用公开资料先试一遍，可打开[随包附带的迷你课程](skill/recallforge/assets/self-test/mini-course.md)。
 
-## 安装 Skill
+## 安装并加载 Skill
 
-从 [v3.0.0 Release](https://github.com/SiriZhao/recallforge-skill/releases/tag/v3.0.0) 下载 `recallforge-skill-v3.0.0.zip`，解压后将 `recallforge` 文件夹复制到宿主的用户 Skill 目录。压缩包包含安装脚本和渐进式参考文件。
+### 选对安装包
 
-可移植源码唯一入口是 `skill/recallforge/`。Plugin 压缩包在发行构建时从该目录生成。旧版独立的 `interactive-study-review` 已并入 RecallForge v3。升级时安装 v3 后删除旧目录即可。
+| 文件或目录 | 用途 |
+| --- | --- |
+| `recallforge-skill-v<版本号>.zip` | 向支持 Skills 的宿主上传，或解压后复制完整 Skill 目录 |
+| `recallforge-plugin-v<版本号>.zip` | 给有兼容 Codex Plugin 导入入口的宿主使用 |
+| 仓库的 `skill/recallforge/` | 从源码试用或开发 v3 候选版 |
 
-## 交互式学习协议
+版本号以 Releases 页面为准。本指南对应 v3 候选版。如果 Releases 里还没有 v3 ZIP，请在 GitHub 切换到 `codex/recallforge-v3.0.0` 分支，点击 **Code → Download ZIP**，下载并解压。找到 `skill/recallforge/`，这就是完整 Skill 文件夹。宿主要求上传 ZIP 时，单独压缩这个文件夹，确认压缩包内有 `recallforge/SKILL.md` 及其同级子目录。Plugin ZIP 可按文末的开发步骤生成。[版本下载](https://github.com/SiriZhao/recallforge-skill/releases)
 
-RecallForge 使用与宿主无关的小型事件协议。Python 事件归约器支持 `QuestionPresented`、`AnswerSelected`、`AnswerSubmitted`、`AnswerGraded`、`HintRequested`、`CardFlipped`、`CardRated`、`QuizCompleted`、`ExamSubmitted`、`MistakeRecorded`、`ReviewScheduled`、`MasteryUpdated` 和 `ChapterPassed`。
+### 让 AI 帮你安装
 
-每个事件都带有 `session_id`、唯一 `event_id`、时间、模式和结构化 payload。重复的事件 ID 会被忽略，宿主可以安全重试提交。宿主如果能显示控件却不能把结果传回模型，RecallForge 不会更新掌握度，而是输出可复制的文本事件。
+把下面这段发给 Codex，或有网络与本机文件权限的其他 Agent。希望所有项目都能用就选用户级安装，只想当前项目使用就把指令中的“用户级”改成“当前项目级”。
 
-### 组件行为
+```text
+请从 https://github.com/SiriZhao/recallforge-skill 给我当前的 AI Agent
+安装 RecallForge v3，使用用户级安装。
+优先用官方 v3 Skill ZIP。如果尚未发布，就使用
+codex/recallforge-v3.0.0 分支里的 skill/recallforge，并告诉我提交号。
 
-| 组件 | 交互行为 | 文本降级 |
+先确定当前宿主支持的 Skill 安装位置。安装整个 recallforge 文件夹，
+包含 SKILL.md、workflows、references、profiles 和 adapters。
+如已有 RecallForge，请报出原位置，备份后再替换。
+保留我的学习资料、快照和其他 Skill。
+核对最终 SKILL.md 路径及文件头中的 name: recallforge。
+告诉我如何开启新会话、调用已安装的 Skill 并运行 self-test。
+如果你无权访问本机，或当前宿主需要手动点上传，请给我对应安装包与
+逐步点击路径，并明确指出还差哪一步。
+```
+
+### 手动安装
+
+**ChatGPT（当前账号或工作区提供 Skills 上传时）**
+
+1. 下载或按上文准备 **Skill ZIP**。上传时保留压缩包格式。
+2. 在 ChatGPT 账号或工作区设置中找 **Skills**。有上传选项时选择 ZIP 并完成上传。找不到该菜单时，直接用上面的免安装提示词。
+3. 新开对话，发送 `请使用已安装的 RecallForge Skill 并运行 self-test。` 开始正式学习前，检查已安装技能列表及返回的自测结果。[ChatGPT 指南](docs/chatgpt.zh-CN.md) · [OpenAI Skills 文档](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
+
+**Claude（支持自定义 Skills 时）**
+
+1. 在 Claude 找到 **Customize → Skills**。如果界面要求开启代码执行与文件创建功能，请在账号设置中开启，或联系工作区管理员。
+2. 上传 **Skill ZIP**，启用 RecallForge。新开对话，发送 `请使用已安装的 RecallForge Skill 并运行 self-test。`
+3. 如果当前环境没有自定义 Skills，复制免安装提示词即可试用。[Claude 指南](docs/claude.zh-CN.md) · [Claude Skills 文档](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+**Windows、macOS 或 Linux 上的 Codex**
+
+1. 解压安装包，找到直接包含 `SKILL.md` 的 `recallforge` 文件夹，里面应还有 `workflows/`、`profiles/` 等子目录。
+2. 把整个文件夹复制到下列位置之一。如找不到对应的父目录，可以创建。
+   - Windows 用户级。在文件资源管理器地址栏粘贴 `%USERPROFILE%\.agents\skills`，按回车。
+   - macOS 或 Linux 用户级。前往 `~/.agents/skills`。在 macOS 的 Finder 中可按 **Shift–Command–G** 后粘贴路径。
+   - 项目级。复制到 `<你的项目>/.agents/skills`，然后从该项目打开 Codex。
+3. 确认最终层级是 `.agents/skills/recallforge/SKILL.md`。如果解压带来一层外包装目录，复制里面真正的 `recallforge` 文件夹。
+4. 新开会话，发送 `$recallforge self-test`。如果界面有技能选择器，也可以从中选 RecallForge。完整自测成功会返回 `Status: READY`。[Codex 指南](docs/codex.zh-CN.md) · [OpenAI Agent Skills 文档](https://developers.openai.com/codex/skills)
+
+**Claude Code、其他 Agent 与 Plugin 安装**
+
+- Claude Code 用户可以把完整文件夹放到 `~/.claude/skills/recallforge/` 或项目的 `.claude/skills/recallforge/`。新开会话，输入 `/recallforge self-test`，也可以直接请 Claude 使用 RecallForge。[Claude Code Skills 文档](https://code.claude.com/docs/en/skills)
+- 其他兼容 Agent Skills 的宿主请用其支持的安装目录和调用方式。有文件访问权限但需要手动加载时，请 AI 先读 `skill/recallforge/SKILL.md`，再按当前任务加载它引用的文件。[兼容宿主](docs/compatible-hosts.md)
+- 如果宿主支持导入兼容的 Codex Plugin，在 Plugin 管理入口按宿主要求选生成的 Plugin ZIP 或解压目录，安装后检查其中是否列出 RecallForge Skill。看不到兼容导入入口时，安装独立 Skill。[Plugin 源码](recallforge-plugin)
+
+### 验证、更新与卸载
+
+- 调用失败时，检查最终路径、宿主已安装技能列表，以及新会话是否从正确项目打开。自测找不到示例资料时，重新复制完整 Skill 文件夹。
+- 升级前导出学习快照并备份自定义文件。替换或重新上传 RecallForge。确认新版能加载后，若列表还有旧的 `interactive-study-review`，可以停用它。[迁移指南](docs/migration-v3.md)
+- 卸载时，通过 Skills 或 Plugin 管理器移除，或只删安装位置里的 `recallforge` 目录。把以后还要用的学习快照留在自己的资料目录。[故障排查](docs/troubleshooting.md)
+
+## 开始一轮学习
+
+| 你可以这样说 | 接下来会发生什么 |
+| --- | --- |
+| “根据课件建立知识地图，从第一个模块教我。” | 先按资料组织结构，讲一小块，然后马上练。 |
+| “分析我的错题，给我新的计算题。” | 找出薄弱环节，再用变式题验证能否独立解决。 |
+| “用五张卡片抽查我，并记录熟练度。” | 先回忆再揭晓，根据你提交的评价安排复习。 |
+| “开始一套原创章节考试。” | 固定试题与分值，交卷后再统一评分。 |
+| “两天后有三门考试，帮我安排复习。” | 根据考试时间、薄弱点和可用时段安排优先级。 |
+| “先到这里，导出精简学习快照。” | 保存课程位置、成绩、错题、待复测任务和来源索引。 |
+
+宿主提供原生选项或输入控件，并能回传作答时，可直接在聊天里操作。也可回复 `Q1 B`、`Q2 A,C` 或 `Q3 12.6，过程如下……`。点击后没有回传时，在聊天中发送答案。换会话续学时，粘贴快照并重新附上新会话需要读取的资料。[交互学习指南](docs/interactive-learning.zh-CN.md) · [状态协议](docs/state-protocol.zh-CN.md)
+
+RecallForge 会保留资料出处，并指出缺页或无法识别的内容。宿主接受相应格式时，可上传 PDF、课件、笔记、扫描件或图表。也可以直接粘贴短摘录并注明页码。[资料处理](docs/materials.zh-CN.md)
+
+## 按你的习惯定制
+
+### 直接在对话里调整
+
+```text
+用冲刺配置。中文讲解，保留英文专业术语。
+我有 45 分钟，每轮出两道计算题或简答题。
+按正确的解题步骤给部分分，提交后再展示评分细则。
+先跳过第 2 章，并在计划里留一项补救任务。
+导出下一份学习快照时，保留这些设置。
+```
+
+| 配置 | 适用情况 |
+| --- | --- |
+| **RecallForge Default（默认）** | 按章节复习，短讲解、主动回忆、原创训练和滚动复测。原创章节考试严格高于 85 分才通过。 |
+| **Sprint（冲刺）** | 考前优先复习高价值考点。 |
+| **Deep（深度学习）** | 给讲解、推导和举一反三留更多时间。 |
+
+### 保存可复用的配置
+
+告诉 Skill 以哪套配置为基础，附上你要覆盖的 JSON 设置，并请它复述生效设置。把这份小文件与学习快照一起保留，下门课可以继续用。
+
+```json
+{
+  "language": "en-US",
+  "target_score": 92,
+  "questions_per_round": 2,
+  "chapter_pass_threshold": 90,
+  "strict_chapter_gate": true,
+  "teaching_detail": "full"
+}
+```
+
+按上面的配置，章节得分需要严格高于 90 才通过。自定义评分时，可以给出每一步的分值、错误怎样扣分、何时展示反馈。适配新学科时，可以从代表性题目、参考资料、可接受的答案形式及评分标准入手。开发者也可以扩展源码中的学科适配器或宿主能力声明。[学习配置](docs/learning-profiles.zh-CN.md) · [配置 Schema](schemas/profile.schema.json) · [学科适配](docs/subject-adapters.zh-CN.md) · [宿主适配](docs/compatible-hosts.md)
+
+## 平台能力与验证状态
+
+| 宿主 | 使用入口 | 原生交互证据 |
 | --- | --- | --- |
-| Quiz Engine | 单选、多选、判断、填空、数值、计算、简答、代码、排序、匹配、材料分析、综合题 | 编号作答或结构化提交 |
-| Flashcard Engine | 翻转、熟练度反馈、下一张、待复习队列、错题卡、TSV 导出 | 正面、答案、评分区块 |
-| Learning Dashboard | 章节/模块、题量、正确率、分数、掌握度、错题和下一步 | 紧凑进度表 |
-| Wrongbook | 筛选、诊断、复测、原创变式、历史结果 | 按知识点和错因输入命令 |
-| Exam Workspace | 固定版本、分值、导航、标记待检查、交卷、延迟批改 | 编号试卷和最终交卷区块 |
+| ChatGPT | 普通聊天提示词，或使用账号提供的 Skills 上传入口 | 原生控件与答案回传待真实宿主验收 |
+| Claude | 普通聊天提示词，或使用账号提供的自定义 Skills | 原生控件与答案回传待真实宿主验收 |
+| Codex、Claude Code 及兼容 Agent | 自动发现或按文件加载 Skill | 控件取决于当前宿主 |
+| 其他 AI 聊天产品 | 复制学习提示词 | 普通聊天文本可作为通用降级路径 |
 
-本地协议测试位于 `tests/test_interaction_protocol.py`。原生 UI 是否可用会单独记录在 `verification/host-verification.json`，不会用静态文件检查冒充真实宿主验证。
+本地自动化覆盖评分、考试状态、事件回放与安装包完整性。聊天界面由宿主提供，实际收到作答或事件后才更新进度。欢迎用可复制的验收指令，在自己的账号与设备上记录实际结果。[宿主验收指南](docs/manual-verification.zh-CN.md) · [验证记录](verification/host-verification.json)
 
-仓库不包含独立学习网页。Skill 会请求当前 AI 宿主提供的原生聊天交互能力，只有宿主把学习者结果返回给模型后，才会提交结构化学习事件。
+## 开源贡献与开发
 
-## 宿主支持情况
+欢迎报告可复现的学习流程问题、完善任一语言的 README 并同步译文、分享原创示例，或提交带平台、账号方案和脱敏证据的宿主验收结果。请把私有课件、密钥和个人学习快照留在本地。
 
-| 宿主 | Skill 与文本路径 | 原生交互路径 | 当前仓库证据 |
-| --- | --- | --- | --- |
-| ChatGPT | 支持 Skill 或普通 Chat | 使用当前账号和工作区实际返回状态的原生 Chat 控件 | Skill 与降级路径已本地验证，远程账号未验证 |
-| Claude | 支持 Skill 或普通 Chat | 使用当前宿主实际开放的原生聊天交互 | 适配协议与降级路径已本地验证，远程宿主尚未验证 |
-| Codex 与其他 Agent Skill 宿主 | 宿主支持发现或手动加载时可用 | 由能力报告决定 | 本地包和协议已验证 |
-| 其他 AI 平台 | 通用适配器和文本降级 | 先提供能力报告再声明支持 | 尚未验证 |
+1. Fork 仓库，把自己的副本克隆到本机，以 Issue 或 PR 指定的基线建立一个专注于本次改动的分支。
+2. 学习指令改 `skill/recallforge/`，可选 Python 工具改 `recallforge/`，数据协议看 `schemas/`。发行脚本从同一 Skill 源码生成 Plugin 内容。
+3. 跑相关检查，再开 PR。写清楚学习者会感受到什么变化、你跑过哪些验证，以及哪些宿主行为仍待实测。
 
-能力状态明确区分 `confirmed`、`available_locally`、`not_verified`、`unsupported` 和 `requires_authorization`。
-
-## 默认学习策略
-
-`skill/recallforge/profiles/default.json` 是官方 `RecallForge Default` 配置，保留维护者在生物统计与试验设计等课程中验证过的学习习惯。
-
-资料审查 → 知识地图 → 章节/模块教学 → 原创专项训练 → 批改与诊断 → 错题滚动复测 → 原创章节综合测验 → 跨章节复习 → 期末模拟考试。
-
-默认使用中文、短讲解、先练后讲、原创日常题、计算题与主观题过程评分、严格超过 85 分的章节门槛、允许跳过但保留补救任务，并将真题限制在独立模拟考试中。`sprint.json`、`deep.json` 和用户 JSON 覆盖也可使用。
-
-## 学科适配
-
-Skill 会根据真实学习任务选择适配层，不会把所有学科强行转成选择题。
-
-- 数学、统计和理工科保留公式、假设、单位、中间步骤和数值容差。
-- 计算机支持代码阅读、Debug、伪代码、复杂度和宿主实际提供的执行验证。
-- 历史、政治和哲学使用时间线、概念辨析、因果链、材料边界和论述题。
-- 生物、农学、化学和实验课程保留变量、对照、步骤、图像、结构式和证据边界。
-- 语言学习和自定义学科可以定义自己的题型与评分规则。
-
-## 可选 Python 工具链
-
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[test]"
+python scripts/build_release.py
+python scripts/validate_release_gate.py
 python -m pytest
 ```
 
-工具链分为 ingestion、knowledge、student、tutor、planner、state、reporting、i18n、benchmark、CLI 和 `interaction`。可选依赖覆盖 PDF、PPTX、DOCX、图片和 OCR。核心包不需要经纪商、API Key 或远程模型。
+构建会在 `dist/` 下生成 Skill、Plugin 和校验文件。重新构建前，请备份自己放在此目录的文件。Python 工具支持本地资料处理、评分和状态回放。运行 `python -m recallforge --help` 可查看命令。
 
-## 开发结构
-
-```text
-skill/recallforge/       可移植 Skill 与渐进式参考文件
-recallforge/             可选确定性 Python 引擎
-schemas/                 状态、事件、配置、题目和宿主能力 Schema
-scripts/                 可复现构建、安装和验证工具
-recallforge-plugin/      仅保留 Plugin Manifest 与品牌资源
-tests/                   单元、集成、行为、发行和协议测试
-verification/            本地与外部宿主证据记录
-```
-
-## 验收
-
-本地验收覆盖 Python 测试、Schema 加载、配置规则、85 分边界、事件回放与幂等、考试交卷状态、卡片导出、资料处理、Skill 结构、Plugin 暂存构建、校验和以及 clean-room 包测试。
-
-```powershell
-python scripts/build_release.py
-python scripts/validate_release_gate.py
-```
-
-ChatGPT 和 Claude 的远程 UI、设备布局及回调传递属于外部验收。没有真实宿主会话证据前，仓库会明确标记为尚待验证。
-
-## 协议与贡献
-
-RecallForge 使用 MIT License。开发前阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md) 和 `docs/` 下的开发指南。欢迎提交学科适配器、宿主能力报告、行为测试资料和文档改进。
+[贡献指南](CONTRIBUTING.md) · [工程架构](docs/architecture.md) · [文档索引](docs/README.zh-CN.md) · [安全问题报告](SECURITY.md) · [MIT 许可证](LICENSE)
