@@ -1,3 +1,0 @@
-b6265da3e579a336793a825ca02c8637d151ab8202172285c6a8dd7aa74370f6  recallforge-skill-v3.0.0.zip
-ad199a02004fd184e1fda17689140aee8fbf504809a73176572f4b044dda908d  recallforge-plugin-v3.0.0.zip
-58a91265feb8f40a6ccbd19a8633fdde325b4cbbd827840ff92456ec1023c3fe  recallforge-skill-v3.0.0.tar.gz
