@@ -32,3 +32,4 @@ tmp/
 .install-check*/
 .ocr/
 node_modules/
+/.pytest-v3/

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from enum import StrEnum
+from enum import Enum
 from typing import Any
 
 
-class CapabilityStatus(StrEnum):
+class CapabilityStatus(str, Enum):
     CONFIRMED = "confirmed"
     AVAILABLE_LOCALLY = "available_locally"
     NOT_VERIFIED = "not_verified"
@@ -62,7 +62,15 @@ class HostCapabilities:
         }
 
     def render_strategy(self) -> str:
-        if self.supports("native_quiz_ui") or self.supports("native_chat_components"):
+        has_native_control = any(
+            self.status(name) == CapabilityStatus.CONFIRMED
+            for name in ("native_quiz_ui", "native_chat_components", "form_input")
+        )
+        has_result_path = any(
+            self.status(name) == CapabilityStatus.CONFIRMED
+            for name in ("state_callback", "conversation_message_submission")
+        )
+        if has_native_control and has_result_path:
             return "interactive"
         return "structured_text"
 

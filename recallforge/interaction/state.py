@@ -58,7 +58,7 @@ class LearningState:
 
 def apply_event(state: LearningState, raw_event: InteractionEvent | Mapping[str, Any]) -> LearningState:
     event = validate_event(raw_event)
-    if event.event_id in state.processed_event_ids:
+    if event.event_id == state.last_event_id or event.event_id in state.processed_event_ids:
         return state
     if not state.session_id:
         state.session_id = event.session_id
@@ -171,7 +171,7 @@ def apply_events(state: LearningState, events: Iterable[InteractionEvent | Mappi
     return state
 
 
-def compact_snapshot(state: LearningState, *, include_event_ids: bool = False) -> dict[str, Any]:
+def compact_snapshot(state: LearningState, *, include_event_ids: bool = True) -> dict[str, Any]:
     """Return a small resume payload without duplicating question text or sources."""
 
     snapshot = {
@@ -193,6 +193,9 @@ def compact_snapshot(state: LearningState, *, include_event_ids: bool = False) -
         "attempted_count": state.attempted_count,
         "correct_count": state.correct_count,
         "score_percent": state.score_percent(),
+        "score_points": state.score_points,
+        "score_total": state.score_total,
+        "answered_question_ids": state.answered_question_ids,
         "wrongbook_ids": state.wrongbook_ids[-30:],
         "wrongbook": state.wrongbook[-30:],
         "pending_reviews": state.pending_reviews[-30:],

@@ -66,6 +66,22 @@ class QuizSession:
             paper = json.dumps(frozen, sort_keys=True, ensure_ascii=False).encode("utf-8")
             self.exam_version = f"EXAM-{hashlib.sha256(paper).hexdigest()[:12]}"
 
+    def question_intent(self, question_id: str) -> dict[str, Any]:
+        """Return learner-visible content for a host-owned chat control."""
+        question = self._question(question_id)
+        return {
+            "schema_version": 1,
+            "session_id": self.session_id,
+            "question_id": question.question_id,
+            "mode": self.mode,
+            "question_type": question.question_type,
+            "prompt": question.question_text,
+            "options": list(question.options),
+            "max_score": question.max_score,
+            "exam_version": self.exam_version or None,
+            "feedback_policy": "after_submit" if self.mode == "exam" else "per_answer",
+        }
+
     def submit(self, question_id: str, answer: str, *, submission_id: str | None = None) -> list[InteractionEvent]:
         if self.exam_submitted:
             raise ValueError("exam is already submitted")
@@ -75,6 +91,8 @@ class QuizSession:
                 raise ValueError("a submission id cannot be reused with a different answer")
             return list(saved_events)
         question = self._question(question_id)
+        if not answer.strip():
+            raise ValueError("answer must not be blank")
         self.answers[question_id] = answer
         self.submitted.add(question_id)
         submitted = make_event(
@@ -218,6 +236,9 @@ class QuizSession:
                         "topic_id": question.topic_id,
                         "exam_version": self.exam_version,
                     },
+                    event_id=_stable_event_id(
+                        self.session_id, f"{self.exam_version}:{question_id}", "exam-graded"
+                    ),
                 )
             )
         return events

@@ -2,6 +2,12 @@
 
 Local package and protocol tests do not prove behavior in ChatGPT, Claude, or another remote host. Verify each host in a fresh account session and record the plan/workspace, surface, model, date, installation method, and returned result.
 
+## Copyable acceptance prompt
+
+> Use RecallForge to test this chat surface. Ask one single-choice, one multiple-choice, one true/false, and one calculation question with working. Use native controls when this session can receive the answer. Otherwise give a short chat reply format. After each returned answer, report the question ID and recorded attempt count. Then test one recall card with reveal and rating and a two-question mock exam. Keep answers and scores hidden until hand-in. Grade together and export a snapshot to restore in a new chat.
+
+Record which controls appeared, whether the action reached the model, and whether a repeat submission changed the count. Repeat one answer using the text fallback.
+
 ## ChatGPT
 
 1. Confirm Intelligent UI appears in Chat for the selected account and model.
