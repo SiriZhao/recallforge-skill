@@ -73,7 +73,7 @@ codex/recallforge-v3.0.0 分支里的 skill/recallforge，并告诉我提交号�
 **ChatGPT（当前账号或工作区提供 Skills 上传时）**
 
 1. 下载或按上文准备 **Skill ZIP**。上传时保留压缩包格式。
-2. 在 ChatGPT 账号或工作区设置中找 **Skills**。有上传选项时选择 ZIP 并完成上传。找不到该菜单时，直接用上面的免安装提示词。
+2. 从 ChatGPT 侧栏依次打开 **插件 → 技能 → 添加 → 从电脑上传**，选择 ZIP 并等待扫描完成。找不到技能标签页或上传选项时，直接使用上面的免安装提示词。
 3. 新开对话，发送 `请使用已安装的 RecallForge Skill 并运行 self-test。` 开始正式学习前，检查已安装技能列表及返回的自测结果。[ChatGPT 指南](docs/chatgpt.zh-CN.md) · [OpenAI Skills 文档](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
 **Claude（支持自定义 Skills 时）**
@@ -164,6 +164,39 @@ RecallForge 会保留资料出处，并指出缺页或无法识别的内容。�
 | 其他 AI 聊天产品 | 复制学习提示词 | 普通聊天文本可作为通用降级路径 |
 
 本地自动化覆盖评分、考试状态、事件回放与安装包完整性。聊天界面由宿主提供，实际收到作答或事件后才更新进度。欢迎用可复制的验收指令，在自己的账号与设备上记录实际结果。[宿主验收指南](docs/manual-verification.zh-CN.md) · [验证记录](verification/host-verification.json)
+
+## RecallForge 如何实现
+
+宿主根据 `SKILL.md` 的名称和描述发现技能。用户提出学习、复习或模拟考试请求后，RecallForge 选择工作流，再按需读取评分规则、学习配置和学科指南。一轮简短的卡片复习只需要相关模块。
+
+| 层次 | 技术与实现形式 | 修改入口 |
+| --- | --- | --- |
+| 技能与教学规则 | Markdown、YAML 前置元数据、JSON 学习配置 | `skill/recallforge/SKILL.md` 及其下的 `workflows/`、`references/`、`profiles/`、`adapters/` |
+| 对话交互 | 宿主能力声明、面向学习者的出题请求、带版本号的学习事件 | `schemas/` 与 `recallforge/interaction/` |
+| 可选本地工具链 | Python 3.10+、argparse 命令行、setuptools 打包 | `recallforge/` 与 `pyproject.toml` |
+| 可选资料解析 | pypdf、PyMuPDF、python-pptx、python-docx、Pillow、pytesseract | `recallforge/ingestion/` |
+| 质量与打包 | pytest、jsonschema、GitHub Actions、PowerShell 和 Shell 安装脚本、ZIP 和 TAR.GZ 构建及 SHA256 | `tests/`、`scripts/`、`.github/workflows/` |
+
+出题请求携带题干、适用的选项、分值、会话 ID 和题目 ID。宿主负责呈现聊天界面。作答回传后，系统依据评分标准批改，并使用相应事件更新进度或安排复测。正式考试的答案由评分侧保管，交卷后才用于反馈。Python 工具链为本地集成提供确定性的事件重放与状态快照。只安装 Skill 也可以在聊天中完成同一套学习流程。
+
+```mermaid
+flowchart LR
+    A[资料与学习目标] --> B[Skill 选择工作流与配置]
+    B --> C[宿主呈现题目]
+    C --> D[学习者提交答案]
+    D --> E[批改与诊断]
+    E --> F[更新进度并安排复测]
+    F --> B
+```
+
+### 按贡献类型找到入口
+
+- **改教学流程。** 从一份工作流入手，用原创材料附一段能看出修改前后差异的学习对话。
+- **新增配置或学科适配。** 提供一份小示例，写清题目、可接受的答案形式与过程分。适用时用配置 Schema 检查 JSON。
+- **新增宿主适配。** 记录实际支持的原生控件和回传路径，分别验证真实提交与文本降级，并提供脱敏证据、日期、模型和宿主界面。
+- **修改协议或 Python。** 跑相关测试并确认旧快照还能恢复。涉及事件字段时检查序列化、重放和重复投递。
+
+[架构指南（英文）](docs/architecture.md) · [状态协议](docs/state-protocol.zh-CN.md) · [问题追踪](https://github.com/SiriZhao/recallforge-skill/issues)
 
 ## 开源贡献与开发
 

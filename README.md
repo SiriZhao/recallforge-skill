@@ -73,7 +73,7 @@ give me the package and exact manual steps and report which step remains.
 **ChatGPT with a Skills upload option**
 
 1. Download or prepare the **Skill ZIP** above. Keep it zipped for the upload step.
-2. Open your ChatGPT account or workspace settings and find **Skills**. If the workspace offers uploads, choose the ZIP and finish the upload. If the menu is absent, use the ordinary-chat prompt.
+2. From the ChatGPT sidebar open **Plugins → Skills → Add → Upload from your computer**. Choose the ZIP and wait for the scan to complete. If the Skills tab or upload option is absent, use the ordinary-chat prompt.
 3. Start a new chat and ask `Use the installed RecallForge Skill and run self-test.` Check the installed Skills list and the test output before starting a real study session. [ChatGPT guide](docs/chatgpt.md) · [OpenAI Skills documentation](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
 **Claude with custom Skills**
@@ -164,6 +164,39 @@ With these settings the passing score is strictly above 90. For a custom rubric,
 | Other AI chat products | Copy the study prompt | Chat text is the portable fallback |
 
 Local automation covers scoring, exam state, event replay, and package integrity. The host owns the chat interface. Progress updates require an answer or event that actually reached the session. Use the copyable acceptance prompt to report what worked in your account and device. [Host acceptance guide](docs/manual-verification.md) · [Verification record](verification/host-verification.json)
+
+## How RecallForge is built
+
+The host discovers `SKILL.md` from its name and description. When a learner asks to study, review, or take an exam, RecallForge selects a workflow and loads the relevant rules, profile, and subject guidance. This keeps a short flashcard session from loading the entire course and exam playbook.
+
+| Layer | Implementation | What to edit |
+| --- | --- | --- |
+| Skill and teaching rules | Markdown, YAML front matter, and JSON profiles | `skill/recallforge/SKILL.md`, `workflows/`, `references/`, `profiles/`, `adapters/` |
+| Chat interaction | Host capability declarations, learner-visible question intents, and versioned events | `schemas/` and `recallforge/interaction/` |
+| Optional local toolkit | Python 3.10+, argparse CLI, setuptools packaging | `recallforge/` and `pyproject.toml` |
+| Optional document parsing | pypdf, PyMuPDF, python-pptx, python-docx, Pillow and pytesseract | `recallforge/ingestion/` |
+| Quality and packaging | pytest, jsonschema, GitHub Actions, PowerShell and shell installers, ZIP and TAR.GZ builds with SHA256 | `tests/`, `scripts/`, `.github/workflows/` |
+
+A question intent carries the prompt, choices where applicable, point value, and session and question IDs. The host owns the interface. A returned answer is scored against the teaching rubric, and the resulting event can update progress or schedule a retest. Exam keys stay with the grading side until hand-in. The Python toolkit offers deterministic event replay and state snapshots for local integrations. Installed Skill sessions can follow the same workflow through chat alone.
+
+```mermaid
+flowchart LR
+    A[Materials and study goal] --> B[Skill selects workflow and profile]
+    B --> C[Host presents question]
+    C --> D[Learner submits answer]
+    D --> E[Grade and diagnose]
+    E --> F[Update progress and schedule review]
+    F --> B
+```
+
+### Where to start as a contributor
+
+- **Teaching change.** Edit one workflow and add a short before-and-after study transcript using original material.
+- **Profile or subject adapter.** Supply a small example with a prompt, expected answer forms, and points for partial credit. Validate the JSON against the profile schema when applicable.
+- **Host adapter.** Document supported controls and result return, then test a real submission and the chat fallback separately. Include sanitized evidence and the date, model, and host surface.
+- **Protocol or Python change.** Run the focused tests and check that an older snapshot can still resume. Changes to event fields should cover serialization, replay, and repeated delivery.
+
+[Architecture guide](docs/architecture.md) · [Schema and state guide](docs/state-protocol.md) · [Issue tracker](https://github.com/SiriZhao/recallforge-skill/issues)
 
 ## Contribute and develop
 
