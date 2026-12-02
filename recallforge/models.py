@@ -382,10 +382,16 @@ class TopicMastery:
 
     topic_id: str
     mastery: str = "unknown"  # unknown | novice | developing | proficient
+    evidence_status: str = "not_assessed"  # not_assessed | provisional | weak | retested | stable
     mastery_score: float | None = None  # 0..1 composite, None while unknown
     confidence: float = 0.0
     questions_attempted: int = 0
     accuracy: float | None = None
+    points_earned: float = 0.0
+    points_available: float = 0.0
+    score_mean: float | None = None
+    consecutive_correct: int = 0
+    successful_variations_since_error: int = 0
     difficulty_coverage: dict[str, int] = field(default_factory=dict)  # {"1": n, "2": n, ...}
     hint_dependency: float | None = None  # fraction of correct answers that needed a hint
     last_reviewed: str | None = None
@@ -400,10 +406,16 @@ class TopicMastery:
         return {
             "topic_id": self.topic_id,
             "mastery": self.mastery,
+            "evidence_status": self.evidence_status,
             "mastery_score": self.mastery_score,
             "confidence": self.confidence,
             "questions_attempted": self.questions_attempted,
             "accuracy": self.accuracy,
+            "points_earned": self.points_earned,
+            "points_available": self.points_available,
+            "score_mean": self.score_mean,
+            "consecutive_correct": self.consecutive_correct,
+            "successful_variations_since_error": self.successful_variations_since_error,
             "difficulty_coverage": self.difficulty_coverage,
             "hint_dependency": self.hint_dependency,
             "last_reviewed": self.last_reviewed,
@@ -555,6 +567,12 @@ class QuizQuestion:
     evidence_refs: list[str] = field(default_factory=list)
     question_language: str = "zh-CN"
     explanation_language: str = "zh-CN"
+    max_score: float = 1.0
+    accepted_answers: list[str] = field(default_factory=list)
+    numeric_tolerance: float = 0.0
+    rubric: list[dict[str, Any]] = field(default_factory=list)
+    source_class: str = "original"
+    exam_version: str | None = None
 
 
 @dataclass

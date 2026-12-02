@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecallForge Host Capabilities",
+  "type": "object",
+  "required": ["host", "capabilities"],
+  "properties": {
+    "host": {"type": "string"},
+    "host_version": {"type": ["string", "null"]},
+    "capabilities": {"type": "object", "additionalProperties": {"enum": ["confirmed", "available_locally", "not_verified", "unsupported", "requires_authorization"]}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

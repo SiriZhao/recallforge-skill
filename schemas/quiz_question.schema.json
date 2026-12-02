@@ -8,7 +8,7 @@
     "question_id": { "type": "string" },
     "topic_id": { "type": "string" },
     "topic_name": { "type": "string" },
-    "question_type": { "enum": ["multiple_choice", "fill_blank", "short_answer", "calculation", "derivation", "essay", "diagram"] },
+    "question_type": { "enum": ["multiple_choice", "multi_select", "true_false", "fill_blank", "numeric", "short_answer", "calculation", "derivation", "essay", "code", "sort", "match", "material_analysis", "composite", "diagram"] },
     "level": { "enum": [1, 2, 3, 4] },
     "question_text": { "type": "string" },
     "options": { "type": "array", "items": { "type": "string" } },
@@ -20,6 +20,12 @@
     "variation_type": { "type": ["string", "null"] },
     "evidence_refs": { "type": "array", "items": { "type": "string" } },
     "question_language": { "type": "string" },
-    "explanation_language": { "type": "string" }
+    "explanation_language": { "type": "string" },
+    "max_score": { "type": "number", "exclusiveMinimum": 0 },
+    "accepted_answers": { "type": "array", "items": { "type": "string" } },
+    "numeric_tolerance": { "type": "number", "minimum": 0 },
+    "rubric": { "type": "array", "items": { "type": "object" } },
+    "source_class": { "enum": ["textbook", "slides", "scope", "past_exam", "teacher_example", "original", "learner_answer"] },
+    "exam_version": { "type": ["string", "null"] }
   }
 }

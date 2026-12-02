@@ -1,0 +1,18 @@
+{
+  "profile_id": "recallforge-default",
+  "name": "RecallForge Default",
+  "language": "zh-CN",
+  "target_score": 90,
+  "chapter_pass_threshold": 85,
+  "strict_chapter_gate": true,
+  "questions_per_round": 3,
+  "teaching_detail": "concise",
+  "prefer_retrieval": true,
+  "practice_is_original": true,
+  "past_exam_policy": "exam_only",
+  "exam_feedback": "after_submit",
+  "ui_preference": "interactive_first",
+  "review_strategy": "adaptive_wrongbook",
+  "allow_skip": true,
+  "subject_adapter": "auto"
+}

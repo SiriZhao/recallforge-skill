@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecallForge Interaction Event",
+  "type": "object",
+  "required": ["event_type", "event_id", "session_id", "occurred_at", "mode", "payload", "schema_version"],
+  "properties": {
+    "event_type": {"enum": ["QuestionPresented", "AnswerSelected", "AnswerSubmitted", "AnswerGraded", "HintRequested", "CardFlipped", "CardRated", "QuizCompleted", "ExamSubmitted", "MistakeRecorded", "ReviewScheduled", "MasteryUpdated", "ChapterAssessed", "ChapterPassed", "SessionStarted", "SessionResumed"]},
+    "event_id": {"type": "string", "minLength": 1},
+    "session_id": {"type": "string", "minLength": 1},
+    "occurred_at": {"type": "string", "minLength": 1},
+    "mode": {"type": "string", "minLength": 1},
+    "question_id": {"type": ["string", "null"]},
+    "card_id": {"type": ["string", "null"]},
+    "payload": {"type": "object"},
+    "schema_version": {"const": 1}
+  },
+  "additionalProperties": false
+}

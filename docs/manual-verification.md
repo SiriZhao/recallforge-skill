@@ -1,34 +1,39 @@
-# Release Host Verification Protocol
+# RecallForge v3 host verification
 
-This is the formal v2.2 release gate for real host behavior. The maintainer or a trusted reviewer must run it in a **new, independent Codex session**—not by recursively launching Codex from inside Codex.
+Local package and protocol tests do not prove behavior in ChatGPT, Claude, or another remote host. Verify each host in a fresh account session and record the plan/workspace, surface, model, date, installation method, and returned result.
 
-## Required tests
+## ChatGPT
 
-1. Run `/skills` and confirm `recallforge` is listed.
-2. Run `$recallforge self-test`. PASS only when the response ends with `Status: READY` and includes the required probability topics, one active-recall question, one exam-style item, and a next step.
-3. Attach `skill/recallforge/assets/self-test/multimodal/probability-slide.svg` and run `$recallforge multimodal-test`.
-   - PASS: the host identifies `P(A|B) = P(A ∩ B) / P(B)`, distinguishes independent and mutually exclusive events in the table, explains the arrow as normalization by `P(B)`, asks one source-grounded recall question, and ends with `Status: MULTIMODAL_READY`.
-   - If the host cannot inspect the asset, record `HOST_CAPABILITY_UNAVAILABLE`; do not mark the Skill itself failed.
-4. Attach the self-authored `lecture.pptx`, a scanned PDF, and a past-paper PDF, then run:
+1. Confirm Intelligent UI appears in Chat for the selected account and model.
+2. Install the Skill package only when the Skills surface is available to that workspace. Otherwise use the ordinary Chat prompt.
+3. Run the text self-test and the multimodal self-test with the bundled sample.
+4. Submit a choice, numeric answer, and written answer. Confirm the answer is present in the conversation or returned event before progress changes.
+5. Rate a flashcard and inspect the returned rating and due date.
+6. Submit an exam. Confirm there is no score or answer feedback before hand-in.
+7. Copy the state snapshot into a new conversation and verify that the course, module, mastery, wrongbook, and review queue restore.
+8. Repeat the interaction checks in mobile layout and both themes where available.
 
-   ```text
-   $recallforge
-   Inspect these materials first.
-   Then build the course structure and start a short diagnostic review.
-   ```
+Record when native chat interaction is unavailable because of the selected surface, account, model, plan, or workspace setting.
 
-   PASS requires observed material inspection, source structure, knowledge reconstruction, and active recall—not merely that `$recallforge` accepted the string.
+## Claude
 
-## Evidence
+1. Confirm Skills and native chat interaction are enabled for the account and workspace.
+2. Install RecallForge or use the ordinary Chat prompt.
+3. Run the text self-test and the multimodal self-test with the bundled sample.
+4. Start a short quiz through the host's native chat interaction. Submit a choice, numeric answer, and written answer, and verify the event returns to the conversation.
+5. Flip and rate a card. Confirm the returned result changes the queue after import.
+6. Submit an exam and verify delayed feedback.
+7. Export or copy a snapshot and restore it in a later conversation.
+8. Repeat layout and keyboard checks on desktop and mobile.
 
-Copy [verification/host-verification-template.json](../verification/host-verification-template.json) and fill it in. Record:
+## Evidence record
 
-- Host name and version
-- Operating system
-- Date
-- RecallForge commit
-- Install method
-- Each test result and short evidence
-- Recognition warnings
+Copy `verification/host-verification-template.json`. Replace each `not_verified` value only after that step runs. Attach short, sanitized evidence with no private course files, local paths, account identifiers, or answer keys. Keep the real filled record local unless it is sanitized for public release.
 
-Do not include names, emails, local user directories, private paths, credentials, or private study material. Keep the completed file out of the repository unless it has been sanitized and the maintainer decides it is public QA evidence.
+## Result definitions
+
+- `automated_pass` means a deterministic local test or build passed.
+- `external_host_pass` means the named remote host was operated and its actual interaction result was observed.
+- `not_verified` means no evidence for that environment is available.
+
+The checked-in `verification/host-verification.json` is the v3 candidate status. It does not contain a ChatGPT or Claude host pass.

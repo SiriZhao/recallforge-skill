@@ -1,33 +1,39 @@
-# 正式宿主验收协议
+# RecallForge v3 宿主验收
 
-这是 v2.2 正式发布前的真实宿主 Release Gate。维护者或受信任的评审人员必须在**独立的 Codex 新会话**中执行，不能从 Codex 内部递归启动 Codex。
+本地包和协议测试不能证明 RecallForge 已在 ChatGPT、Claude 或其他远程宿主中正常运行。请在实际宿主的新会话中验收，并记录账号方案/工作区、界面、模型、日期、安装方式和结果回传情况。
 
-## 必做测试
+## ChatGPT
 
-1. 运行 `/skills`，确认出现 `recallforge`。
-2. 运行 `$recallforge self-test`。只有结果以 `Status: READY` 结束，并包含规定的概率主题、一道主动回忆题、一道考试型练习和下一步时才通过。
-3. 上传 `skill/recallforge/assets/self-test/multimodal/probability-slide.svg`，运行 `$recallforge multimodal-test`。
-   - PASS：宿主识别 `P(A|B) = P(A ∩ B) / P(B)`，区分表格中的独立事件与互斥事件，说明箭头表示按 `P(B)` 归一化，生成一道有来源的主动回忆题，并以 `Status: MULTIMODAL_READY` 结束。
-   - 宿主无法查看测试图时记录 `HOST_CAPABILITY_UNAVAILABLE`，不要把 Skill 本身判为失败。
-4. 上传项目自制 `lecture.pptx`、扫描 PDF 和往年试卷 PDF，然后运行：
+1. 确认当前账号和模型在 Chat 中出现 Intelligent UI。
+2. 仅在当前工作区提供 Skills 时安装 Skill 包；否则直接使用普通 Chat 启动指令。
+3. 用附带的示例资料运行文本自测和多模态自测。
+4. 提交单选、数值和简答答案。确认答案已出现在对话或结构化事件里，再观察进度变化。
+5. 翻转并评价一张卡片，确认评分和下次复习日期有返回。
+6. 提交模拟考试，确认交卷前不显示分数和答案反馈。
+7. 将状态快照复制到新会话，检查科目、模块、掌握度、错题和待复测任务能否恢复。
+8. 宿主支持时，在移动端和浅色/深色主题重复检查交互。
 
-   ```text
-   $recallforge
-   先检查这些资料，再建立课程结构，并开始一轮简短诊断复习。
-   ```
+若当前账号、界面、模型、方案或工作区没有原生聊天交互，请记录实际限制。
 
-   只有真实观察到资料检查、来源结构、知识重构和主动回忆才算 PASS；不能仅因为 `$recallforge` 接受了输入就通过。
+## Claude
 
-## 证据
+1. 确认当前账号和工作区启用了 Skills 与原生聊天交互能力。
+2. 安装 RecallForge，或直接使用普通 Chat 启动指令。
+3. 用示例资料运行文本自测和多模态自测。
+4. 通过宿主原生聊天交互创建短测。提交单选、数值和简答题，并确认结果事件回到对话。
+5. 翻卡并评价，导入返回事件后检查复习队列变化。
+6. 提交模拟考试并检查延迟反馈。
+7. 导出或复制状态快照，在后续会话恢复。
+8. 检查桌面、移动端布局和键盘操作。
 
-复制 [verification/host-verification-template.json](../verification/host-verification-template.json) 并填写：
+## 证据记录
 
-- 宿主名称和版本
-- 操作系统
-- 日期
-- RecallForge commit
-- 安装方式
-- 每个测试结果和简短证据
-- 识别警告
+复制 `verification/host-verification-template.json`。仅在实际运行后将 `not_verified` 改为对应结果。记录应包含简短且脱敏的证据，不要附上私人课程资料、本机路径、账号标识或答案密钥。真实填写版默认留在本地，脱敏后再决定是否公开。
 
-不要包含姓名、邮箱、本机用户目录、私人路径、凭据或私人学习资料。完成后的文件在脱敏并由维护者决定公开前不要提交到仓库。
+## 结果定义
+
+- `automated_pass` 表示确定性本地测试或构建通过。
+- `external_host_pass` 表示已实际操作指定远程宿主并观察到交互结果。
+- `not_verified` 表示当前没有该环境的验证证据。
+
+仓库中的 `verification/host-verification.json` 记录 v3 候选状态，没有宣称 ChatGPT 或 Claude 宿主验收通过。

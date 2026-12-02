@@ -2,6 +2,34 @@
 
 All notable changes to RecallForge are documented here. This project follows the spirit of [Keep a Changelog](https://keepachangelog.com/) and Semantic Versioning.
 
+## [3.0.0] - 2026-12-01
+
+### Added
+
+- Unified the former RecallForge and Interactive Study learning rules under one `recallforge` Skill entry.
+- Added progressive workflows, maintainer profiles, subject and host adapters, state templates, and migration guidance.
+- Added a versioned interaction event protocol with duplicate-safe reduction, compact snapshots, host capability statuses, text fallback, flashcard scheduling, and TSV export.
+- Added local behavior tests for quiz submission, exam submission, chapter gating, event replay, snapshots, profiles, host fallback, and flashcards.
+- Added JSON Schemas for interaction events, learning snapshots, host capabilities, profiles, and expanded question types.
+
+### Changed
+
+- Made the `VERSION` file the release version source used by Python, packaging, validation, and release archives.
+- Changed Plugin packaging to stage the Skill from the single source directory instead of tracking a second Skill copy.
+- Rebuilt the release archives with normalized ZIP and tar metadata and checksum validation.
+- Rewrote the main English and Chinese README around interactive learning, platform evidence, installation, and limits.
+
+### Verified
+
+- Existing Python baseline before the v3 changes: 210 passed, 5 skipped on Windows / Python 3.14.3.
+- v3 local validation covers the deterministic Python engine, schemas, Skill structure, staged Plugin archive, checksums, and clean-room package tests.
+- ChatGPT and Claude remote native-chat behavior, callback delivery, and mobile layout remain `not_verified` in this environment.
+
+### Migration
+
+- Install the v3 `recallforge` Skill and remove the old standalone `interactive-study-review` folder.
+- Existing course state can continue through the Python workspace files. New event snapshots use schema version 1 and can be pasted into a new host conversation.
+
 ## [2.2.0] - 2026-08-13
 
 ### Added
@@ -53,3 +81,4 @@ Tag-only packaging correction for reproducible archives. No GitHub Release asset
 [2.1.2]: https://github.com/SiriZhao/recallforge-skill/releases/tag/v2.1.2
 [2.1.3]: https://github.com/SiriZhao/recallforge-skill/releases/tag/v2.1.3
 [2.2.0]: https://github.com/SiriZhao/recallforge-skill/releases/tag/v2.2.0
+[3.0.0]: https://github.com/SiriZhao/recallforge-skill/releases/tag/v3.0.0

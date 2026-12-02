@@ -8,7 +8,7 @@ body:
       value: "Remove API keys, tokens, personal study materials, and private paths before posting."
   - type: input
     id: version
-    attributes: {label: RecallForge version, placeholder: "2.0.0"}
+    attributes: {label: RecallForge version, placeholder: "3.0.0"}
     validations: {required: true}
   - type: input
     id: platform

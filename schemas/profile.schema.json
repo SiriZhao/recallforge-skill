@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecallForge Learning Profile",
+  "type": "object",
+  "required": ["profile_id", "name", "chapter_pass_threshold", "strict_chapter_gate", "past_exam_policy", "ui_preference"],
+  "properties": {
+    "profile_id": {"type": "string"},
+    "name": {"type": "string"},
+    "language": {"type": "string"},
+    "target_score": {"type": "number"},
+    "chapter_pass_threshold": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+    "strict_chapter_gate": {"type": "boolean"},
+    "questions_per_round": {"type": "integer", "minimum": 1},
+    "teaching_detail": {"type": "string"},
+    "prefer_retrieval": {"type": "boolean"},
+    "practice_is_original": {"type": "boolean"},
+    "past_exam_policy": {"enum": ["exam_only", "allow_reference", "disabled"]},
+    "exam_feedback": {"enum": ["after_submit", "immediate"]},
+    "ui_preference": {"enum": ["interactive_first", "text_first", "auto"]},
+    "review_strategy": {"type": "string"},
+    "allow_skip": {"type": "boolean"},
+    "subject_adapter": {"type": "string"}
+  },
+  "additionalProperties": false
+}

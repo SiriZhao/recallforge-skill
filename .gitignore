@@ -7,10 +7,15 @@ venv/
 !.env.example
 *.pyc
 dist/
+recallforge-plugin/skills/
 build/
 *.egg-info/
 examples/output/*
 !examples/output/.gitkeep
+**/.recallforge/
+**/recallforge-state*.json
+**/study-state*.json
+**/wrongbook*.json
 ExamReview_Output/
 .DS_Store
 Thumbs.db

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecallForge Exam Workspace",
+  "type": "object",
+  "required": ["exam_version", "session_id", "status", "feedback_policy", "questions"],
+  "properties": {
+    "exam_version": {"type": "string", "minLength": 1},
+    "session_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["fixed", "in_progress", "submitted", "graded"]},
+    "feedback_policy": {"const": "after_submit"},
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question_id", "points", "source_class", "submitted", "marked_for_review"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "points": {"type": "number", "exclusiveMinimum": 0},
+          "source_class": {"enum": ["original", "past_exam"]},
+          "submitted": {"type": "boolean"},
+          "marked_for_review": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "submitted_at": {"type": ["string", "null"]},
+    "score": {"type": ["number", "null"]}
+  },
+  "additionalProperties": false
+}

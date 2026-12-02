@@ -1,3 +1,5 @@
-"""RecallForge — AI Exam Review Skill."""
+"""RecallForge — interactive, adaptive, multimodal learning engine."""
 
-__version__ = "2.1.2"
+from .version import __version__
+
+__all__ = ["__version__"]

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecallForge Flashcard",
+  "type": "object",
+  "required": ["card_id", "front", "back", "card_type", "interval_days", "repetitions", "ease"],
+  "properties": {
+    "card_id": {"type": "string", "minLength": 1},
+    "front": {"type": "string", "minLength": 1},
+    "back": {"type": "string", "minLength": 1},
+    "topic_id": {"type": "string"},
+    "card_type": {"enum": ["concept", "formula", "confusing_pair", "timeline", "definition", "mistake", "custom"]},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "interval_days": {"type": "integer", "minimum": 0},
+    "repetitions": {"type": "integer", "minimum": 0},
+    "ease": {"type": "number", "minimum": 1.3},
+    "due_date": {"type": ["string", "null"], "format": "date"},
+    "last_rating": {"enum": ["again", "hard", "good", "easy", null]}
+  },
+  "additionalProperties": false
+}

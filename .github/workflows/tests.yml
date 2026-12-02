@@ -44,12 +44,16 @@ jobs:
         run: |
           python scripts/build_release.py
           python -m pytest tests/test_packaging.py tests/test_clean_room.py
+          python scripts/validate_release_gate.py
 
       - name: Run lightweight Material Intelligence benchmark
         run: python scripts/material_benchmark.py
 
       - name: Validate host-installable Skill
         run: python scripts/validate_skill.py
+
+      - name: Validate interaction schemas
+        run: python -c "import json, pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('schemas').glob('*.schema.json')]"
 
       - name: Check public branding and placeholder markers
         shell: bash

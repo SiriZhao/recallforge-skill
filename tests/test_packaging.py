@@ -3,7 +3,11 @@ import hashlib, json, zipfile
 from pathlib import Path
 import pytest
 
-DIST=Path(__file__).resolve().parent.parent/"dist"; VERSION="2.2.0"; MANIFEST_VERSION="2.2.0"
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+from recallforge.version import get_version
+VERSION = get_version()
+MANIFEST_VERSION = VERSION
 @pytest.fixture(scope="module")
 def packages():
     return DIST/f"recallforge-skill-v{VERSION}.zip", DIST/f"recallforge-plugin-v{VERSION}.zip"

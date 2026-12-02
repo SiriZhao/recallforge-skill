@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source_revision": "working-tree-candidate",
+  "candidate_version": "3.0.0",
+  "recorded_at": "2026-12-01",
+  "hosts": {
+    "ChatGPT": {
+      "status": "not_verified",
+      "verified_layers": ["skill_source", "local_text_fallback", "local_event_protocol"],
+      "pending": ["remote_skill_discovery", "native_chat_callback", "cross_session_persistence", "mobile_layout"]
+    },
+    "Claude": {
+      "status": "not_verified",
+      "verified_layers": ["adapter_contract", "local_text_fallback", "local_event_protocol"],
+      "pending": ["remote_skill_discovery", "native_chat_components", "callback_delivery", "mobile_layout"]
+    },
+    "Codex": {
+      "status": "available_locally",
+      "verified_layers": ["source_skill", "python_engine", "package_build", "text_fallback"],
+      "pending": ["remote_host_ui"]
+    },
+    "generic_agent": {
+      "status": "available_locally",
+      "verified_layers": ["capability_model", "structured_text_fallback", "event_schema"],
+      "pending": ["host_specific_callbacks"]
+    }
+  },
+  "acceptance": {
+    "remote_host_evidence_required_before_claiming_native_ui": true,
+    "text_fallback_is_release_supported": true,
+    "python_engine_is_optional": true
+  }
+}

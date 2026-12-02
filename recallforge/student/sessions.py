@@ -40,6 +40,7 @@ class AnswerResult:
         mistake_type: str | None = None,
         question_type: str = "short_answer",
         is_new_form: bool = False,
+        score: float | None = None,
     ):
         self.topic_id = topic_id
         self.correct = correct
@@ -48,6 +49,7 @@ class AnswerResult:
         self.mistake_type = mistake_type
         self.question_type = question_type
         self.is_new_form = is_new_form
+        self.score = float(correct) if score is None else float(score)
 
 
 def _get_or_create(model: StudentModel, topic_id: str) -> TopicMastery:
@@ -64,10 +66,28 @@ def record_answer(model: StudentModel, answer: AnswerResult, *, today: str | Non
     # real-only: refuse to persist mock/synthetic answers into real state
     if answer.correct not in (True, False):
         raise StateContaminationError("answer.correct must be a real boolean")
+    if not 0.0 <= answer.score <= 1.0:
+        raise ValueError("answer.score must be between 0 and 1")
     today = today or date.today().isoformat()
 
     topic = _get_or_create(model, answer.topic_id)
+    if topic.points_available <= 0 and topic.questions_attempted > 0:
+        legacy_accuracy = topic.accuracy
+        if legacy_accuracy is None:
+            legacy_accuracy = max(0, topic.questions_attempted - topic.wrong_count) / topic.questions_attempted
+        topic.points_available = float(topic.questions_attempted)
+        topic.points_earned = float(legacy_accuracy) * topic.points_available
     topic.questions_attempted += 1
+    topic.points_earned += answer.score
+    topic.points_available += 1.0
+    topic.score_mean = topic.points_earned / topic.points_available
+    if answer.correct:
+        topic.consecutive_correct += 1
+        if answer.is_new_form:
+            topic.successful_variations_since_error += 1
+    else:
+        topic.consecutive_correct = 0
+        topic.successful_variations_since_error = 0
     if answer.correct:
         topic.wrong_count += 0  # unchanged
     else:
@@ -105,6 +125,20 @@ def record_answer(model: StudentModel, answer: AnswerResult, *, today: str | Non
     total_correct = max(1, correct_count)
     topic.hint_dependency = min(1.0, correct_with_hints / total_correct)
 
+    if not answer.correct:
+        topic.evidence_status = "weak"
+    elif (
+        topic.consecutive_correct >= 3
+        and topic.successful_variations_since_error >= 2
+        and topic.score_mean >= 0.85
+        and topic.hint_dependency <= 0.25
+    ):
+        topic.evidence_status = "stable"
+    elif answer.is_new_form and topic.wrong_count > 0:
+        topic.evidence_status = "retested"
+    else:
+        topic.evidence_status = "provisional"
+
     topic.last_reviewed = today
     topic.updated_at = _now_iso()
     compute_mastery(topic)
@@ -113,6 +147,7 @@ def record_answer(model: StudentModel, answer: AnswerResult, *, today: str | Non
             "date": today,
             "topic_id": answer.topic_id,
             "correct": answer.correct,
+            "score": answer.score,
             "difficulty": answer.difficulty,
             "used_hint": answer.used_hint,
             "question_type": answer.question_type,

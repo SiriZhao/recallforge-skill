@@ -1,0 +1,18 @@
+{
+  "profile_id": "recallforge-deep",
+  "name": "RecallForge Deep Learning",
+  "language": "auto",
+  "target_score": 90,
+  "chapter_pass_threshold": 85,
+  "strict_chapter_gate": true,
+  "questions_per_round": 2,
+  "teaching_detail": "full",
+  "prefer_retrieval": true,
+  "practice_is_original": true,
+  "past_exam_policy": "exam_only",
+  "exam_feedback": "after_submit",
+  "ui_preference": "interactive_first",
+  "review_strategy": "spaced_transfer",
+  "allow_skip": true,
+  "subject_adapter": "auto"
+}

@@ -32,14 +32,20 @@ def compute_mastery(topic: TopicMastery, *, today: date | None = None) -> TopicM
     attempts = topic.questions_attempted
     if attempts == 0:
         topic.mastery = "unknown"
+        topic.evidence_status = "not_assessed"
         topic.mastery_score = None
         topic.confidence = 0.0
         return topic
 
+    if topic.evidence_status == "not_assessed":
+        topic.evidence_status = "provisional"
+
     accuracy = topic.accuracy if topic.accuracy is not None else 0.0
 
-    # 1) accuracy component (base)
-    acc_comp = accuracy
+    # Partial credit is preserved alongside the full-correct rate. Older state
+    # files have no score_mean, so their behavior continues to use accuracy.
+    score_mean = topic.score_mean if topic.score_mean is not None else accuracy
+    acc_comp = 0.65 * accuracy + 0.35 * score_mean
 
     # 2) difficulty component: how many distinct difficulty levels attempted + correct
     numeric_levels = {k: v for k, v in topic.difficulty_coverage.items() if str(k).isdigit()}

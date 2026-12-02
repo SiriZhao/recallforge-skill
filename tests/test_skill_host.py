@@ -22,3 +22,10 @@ def test_multimodal_contract():
     assert "MULTIMODAL_HOST_CAPABILITY_UNAVAILABLE" in skill
     assert "Status: MULTIMODAL_READY" in reference
     assert (ROOT/"skill/recallforge/assets/self-test/multimodal/probability-slide.svg").is_file()
+
+
+def test_native_host_direction_has_no_standalone_learning_frontend():
+    assert not (ROOT / "examples" / "interactive-demo").exists()
+    assert not list(ROOT.rglob("*.html"))
+    assert not list(ROOT.rglob("*.tsx"))
+    assert not list(ROOT.rglob("*.jsx"))

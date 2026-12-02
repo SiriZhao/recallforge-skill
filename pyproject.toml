@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recallforge-skill"
-version = "2.2.0"
-description = "Open-source AI exam review skill for active recall, knowledge reconstruction, weakness detection, adaptive practice, and exam simulation."
+dynamic = ["version"]
+description = "Open-source interactive, adaptive, multimodal AI learning and review Skill."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -27,6 +27,9 @@ recallforge-skill = "recallforge.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["recallforge*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "recallforge.version.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
